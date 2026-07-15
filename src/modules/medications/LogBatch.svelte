@@ -1,9 +1,11 @@
 <script>
   import { getBatch, medicationsInBatch, logBatchDoses } from './store.js'
   import { nowLocalInput } from '../../lib/datetime.js'
+  import { untrack } from 'svelte'
 
   let { param } = $props()
-  const batchId = param
+  // Remounted per route via {#key} in App.svelte — read the param once.
+  const batchId = untrack(() => param)
   const batch = getBatch(batchId)
   const meds = batch ? medicationsInBatch(batchId) : []
 

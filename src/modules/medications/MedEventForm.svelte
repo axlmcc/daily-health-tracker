@@ -1,9 +1,11 @@
 <script>
   import { createMedEvent } from './model.js'
   import { getMedEvent, upsertMedEvent, deleteMedEvent, activeMedications } from './store.js'
+  import { untrack } from 'svelte'
 
   let { param = null } = $props()
-  const id = param && param !== 'new' ? param : null
+  // Remounted per route via {#key} in App.svelte — read the param once.
+  const id = untrack(() => (param && param !== 'new' ? param : null))
   const existing = id ? getMedEvent(id) : null
   const active = activeMedications()
 

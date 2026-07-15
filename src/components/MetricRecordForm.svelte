@@ -1,15 +1,18 @@
 <script>
   // Full-screen create/edit for a single metric record (any metric module).
   // Reached via #/m/<moduleId> (new) or #/m/<moduleId>/<recordId> (edit).
+  import { untrack } from 'svelte'
   import MetricFields from './MetricFields.svelte'
   import { getModule } from '../modules/index.js'
   import { getRecord, upsertRecord, deleteRecord, getSettings } from '../store.svelte.js'
   import { createMetricRecord } from '../lib/metric.js'
 
+  // This form is remounted per route via {#key} in App.svelte, so its props are
+  // read once at init on purpose; untrack() makes that intent explicit.
   let { moduleId, id = null } = $props()
-  const mod = getModule(moduleId)
+  const mod = untrack(() => getModule(moduleId))
   const settings = getSettings()
-  const existing = id ? getRecord(moduleId, id) : null
+  const existing = untrack(() => (id ? getRecord(moduleId, id) : null))
   let draft = $state(existing ? $state.snapshot(existing) : createMetricRecord(mod))
 
   function save() {

@@ -5,9 +5,11 @@
   } from './model.js'
   import { getRecord, upsertRecord, deleteRecord } from '../../store.svelte.js'
   import ChipList from '../../components/ChipList.svelte'
+  import { untrack } from 'svelte'
 
   let { param = null } = $props()
-  const id = param && param !== 'new' ? param : null
+  // Remounted per route via {#key} in App.svelte — read the param once.
+  const id = untrack(() => (param && param !== 'new' ? param : null))
   const existing = id ? getRecord('seizure', id) : null
   let draft = $state(existing ? $state.snapshot(existing) : createEpisode())
   let customInput = $state('')

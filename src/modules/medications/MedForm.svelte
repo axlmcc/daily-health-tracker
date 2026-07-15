@@ -2,9 +2,11 @@
   import { MED_FREQUENCIES, createMedication } from './model.js'
   import { getMedication, upsertMedication, deleteMedication, batchesSorted } from './store.js'
   import MedNameInput from './MedNameInput.svelte'
+  import { untrack } from 'svelte'
 
   let { param = null } = $props()
-  const id = param && param !== 'new' ? param : null
+  // Remounted per route via {#key} in App.svelte — read the param once.
+  const id = untrack(() => (param && param !== 'new' ? param : null))
   const existing = id ? getMedication(id) : null
   let draft = $state(existing ? $state.snapshot(existing) : createMedication())
   draft.batchIds ??= []
